@@ -11,6 +11,7 @@ footer {
     display: none !important;
 }
 /* ===== DROP ZONE ===== */
+.faq-item #upload-card { padding: 0 !important; }
 .drop-zone {
     border: 2px dashed #c8dfe2;
     border-radius: 14px;
@@ -225,21 +226,28 @@ footer {
     </div>
     {% else %}
     {% if documents|length == 1 %}
-    <div class="card" style="margin-bottom: 1.5rem; background:#f8fafc; border:1px solid #e2e8f0; padding:1.4rem 1.6rem;">
-        
-        <div style="display:flex; gap:12px; align-items:flex-start;">
-            
-            <div style="font-size:1.0rem;">📈</div>
-            
-            <div>            
-                <div style="font-size:0.8rem; line-height:1.6; color:#334155;">
-                    {{ t('one_document_upsell', lang) }}
+    <div class="faq-item" id="next-doc-item" style="margin-bottom: 1.5rem;">
+        <div class="faq-header" onclick="toggleNextDocForm()">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div class="faq-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3>{{ t('add_next_document', lang) }}</h3>
+                    <div style="font-size: 0.8rem; line-height: 1.5; color: #64748b; margin-top: 0.2rem;">
+                        {{ t('one_document_upsell', lang) }}
+                    </div>
                 </div>
             </div>
-
+            <svg class="faq-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+            </svg>
         </div>
-
-    </div>
+        <div class="faq-content">
+            <div class="faq-text" style="padding-top: 0;">
     {% endif %}
     {% if documents|length != 1 %}
     <!-- ⚠️ Информация о лимитах (перед кнопкой) -->
@@ -248,7 +256,7 @@ footer {
             </p>
     {% endif %}     
     <!-- 💳 ФОРМА С ONE-TIME PAYMENT -->
-    <div class="card" style="margin-bottom: 1rem;" id="upload-card">
+    <div class="card" id="upload-card" style="margin-bottom: 1rem;{% if documents|length == 1 %} box-shadow: none; border: none; padding: 0;{% endif %}">
         <form id="upload-form-onetime">
             <div class="form-group">
                 <div id="drop-zone-onetime" class="drop-zone"
@@ -324,6 +332,11 @@ footer {
         </p>
         </form>
     </div>
+    {% if documents|length == 1 %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
     {% endif %}
 
     <!-- 🔄 КАРТОЧКА ПРОГРЕССА (скрыта по умолчанию) -->
@@ -1078,6 +1091,14 @@ function simulateProgressSteps() {
     });
 }
 
+function toggleNextDocForm() {
+    const item = document.getElementById('next-doc-item');
+    if (!item) return;
+    const opening = !item.classList.contains('active');
+    item.classList.toggle('active');
+    if (opening) trackEvent('next_doc_form_opened');
+}
+
 function resetUploadForm() {
     const progressCard = document.getElementById('progress-card');
     const uploadCard = document.getElementById('upload-card');
@@ -1419,6 +1440,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (docId) sessionStorage.removeItem('pollingDocId');
     const newDocId2 = urlParams2.get('new_doc_id') || sessionStorage.getItem('pendingDocId');
     const paymentCancelled = urlParams2.get('payment_cancelled');
+    
+    if (paymentCancelled) {
+        const it = document.getElementById('next-doc-item');
+        if (it) it.classList.add('active');
+    }
 
     if (!newDocId2 && !paymentCancelled) {
         if (docId) {
@@ -1667,6 +1693,8 @@ async function startDocumentPolling(docId, resuming = false) {
     
     if (uploadCard) uploadCard.style.display = 'none';
     if (progressCard) progressCard.style.display = 'block';
+
+    const nd = document.getElementById('next-doc-item'); if (nd) nd.style.display = 'none';
     
     if (!resuming) {
         simulateProgressSteps();

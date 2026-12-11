@@ -15,7 +15,7 @@ SEO_TRANSLATIONS = {
         'de': 'Prüfen Sie Ihren Wert',
     },
     'seo_checker_subtitle': {
-        'ru': 'Введите свой результат и получите персональную расшифровкуI',
+        'ru': 'Введите свой результат и получите персональную расшифровку',
         'en': 'Enter your result and get a personalized interpretation',
         'uk': 'Введіть свій результат і отримайте персональну розшифровку',
         'de': 'Geben Sie Ihr Ergebnis ein und erhalten Sie eine personalisierte Interpretation',
